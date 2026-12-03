@@ -3,7 +3,9 @@
 # Xcode is installed but xcode-select may point at the Command Line Tools; switching it needs sudo.
 export DEVELOPER_DIR := env("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 
-xcodebuild := "xcodebuild -project gui/mac/PhoneLink.xcodeproj -scheme PhoneLink -derivedDataPath gui/mac/build/DerivedData"
+# The scheme matches both "My Mac" and "Any Mac"; naming one stops xcodebuild's warning about picking the
+# first, and the project builds arm64 only.
+xcodebuild := "xcodebuild -project gui/mac/PhoneLink.xcodeproj -scheme PhoneLink -derivedDataPath gui/mac/build/DerivedData -destination 'platform=macOS,arch=arm64'"
 
 # List the recipes
 default:
@@ -99,7 +101,7 @@ cli *args:
 
 # Build the app (Debug or Release); the build also builds the engine and regenerates the bindings
 gui-build config="Debug":
-    {{xcodebuild}} {{ if config == "Release" { "-destination generic/platform=macOS" } else { "" } }} -configuration {{config}} build
+    {{xcodebuild}} -configuration {{config}} build
 
 # Run the app's unit tests
 gui-test:
